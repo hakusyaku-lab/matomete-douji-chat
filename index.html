@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.deepseek.com https://openrouter.ai; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="複数のAIに同じ質問を同時に送り、答え・速さ・トークン数を並べて比べるツール">
+<title>まとめて同時チャット</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>まとめて同時チャット</h1>
+  <button id="keysBtn">APIキー</button>
+  <button id="addBtn">＋ AIを追加</button>
+  <label>Claudeの考える量:
+    <select id="effort">
+      <option value="">指定なし</option><option>low</option><option>medium</option><option>high</option>
+    </select></label>
+  <button id="sysBtn">共通の前提（システムプロンプト）</button>
+  <button id="resultBtn">結果の一覧</button>
+  <button id="reset">会話をリセット</button>
+</header>
+
+<main id="cols"></main>
+
+<footer>
+  <textarea id="system" hidden aria-label="共通の前提" placeholder="全員に毎回渡す前提（例：日本語で簡潔に答えてください。）"></textarea>
+  <div class="btns" id="tpl"><span class="hint">よく使う指示：</span></div>
+  <textarea id="input" aria-label="指示" placeholder="ここに指示を書く（Ctrl+Enter で送信）"></textarea>
+  <div class="btns">
+    <button class="main" id="send">まとめて送る</button>
+    <button id="cross" title="ほかのAIの最新の返事を見せて、意見を聞く">相手の答えを見せて意見を聞く</button>
+    <button id="stop" hidden>中止</button>
+    <label><input type="checkbox" id="cont" checked> 会話の続きとして送る（直近5往復）</label>
+    <span class="hint" id="hint" role="status"></span>
+  </div>
+</footer>
+
+<dialog id="keysDlg">
+  <h2>APIキー</h2>
+  <p>使うものだけ入れてください。キーは、このブラウザから各社へ直接送られます。このツールの作者には届きません。</p>
+  <div id="keyRows"></div>
+  <label><input type="checkbox" id="remember"> このブラウザに保存する</label>
+  <p class="hint">オフのままだと、タブを閉じたときにキーが消えます。共用のPCでは保存しないでください。</p>
+  <p class="hint">利用料は、キーの持ち主に各社から請求されます。無料で試すなら Gemini か、OpenRouter の「:free」が付いたモデルが使えます（回数などの上限あり）。</p>
+  <div class="btns"><button class="main" id="keysSave">保存して閉じる</button><button id="keysClear">キーをすべて消す</button><button id="keysCancel">やめる</button></div>
+</dialog>
+
+<dialog id="resultDlg">
+  <h2>結果の一覧</h2>
+  <div class="tablewrap"><table><thead><tr><th>回</th><th>AI</th><th>秒</th><th>出力トークン</th><th>トークン/秒</th><th>文字数</th><th>評価</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="hint">秒は、送ってから返事が全部届くまでの時間です。回線や混雑でも変わるので、数回試して比べてください。出力トークンの数え方は会社ごとに違い、「考える」ぶんを含みます。</p>
+  <div class="btns"><button class="main" id="csv">CSVで保存</button><button id="resultClose">閉じる</button></div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

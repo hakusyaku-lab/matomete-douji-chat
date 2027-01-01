@@ -1,0 +1,6 @@
+.env
+*.key
+*.csv
+*.log
+.DS_Store
+Thumbs.db
