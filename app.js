@@ -19,7 +19,7 @@ const chatApi = (url, extra) => ({
 // 各社の違いはここだけ。会社を足すときは index.html の connect-src にも接続先を足す
 const P = {
   gemini: {
-    name: 'Gemini', model: 'gemini-flash-latest', keyUrl: 'https://aistudio.google.com/apikey',
+    name: 'Gemini', model: 'gemini-flash-lite-latest', keyUrl: 'https://aistudio.google.com/apikey',
     request: (key, model, system, hist) => [
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       { 'x-goog-api-key': key },
@@ -167,8 +167,9 @@ function bubble(c, m) {
   return d;
 }
 
+const BUSY = '混雑しています。少し待つか、別のモデルに替えてください';
 function explain(status, msg) {
-  const why = { 401: 'APIキーが正しくありません', 402: '残高が足りません', 403: 'このキーでは使えません', 404: 'このモデルは見つかりません', 429: '混雑しているか、利用上限に達しました', 529: '混雑しています' }[status]
+  const why = { 401: 'APIキーが正しくありません', 402: '残高が足りません', 403: 'このキーでは使えません', 404: 'このモデルは見つかりません', 429: '混雑しているか、利用上限に達しました', 503: BUSY, 529: BUSY }[status]
     || (/api key not valid/i.test(msg) ? 'APIキーが正しくありません' : status >= 500 ? 'AI側で問題が起きています' : 'エラー');
   return `${why}（HTTP ${status}）\n${msg}`.slice(0, 600);
 }
