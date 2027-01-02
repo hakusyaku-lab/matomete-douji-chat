@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.deepseek.com https://openrouter.ai; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.deepseek.com https://openrouter.ai; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="複数のAIに同じ質問を同時に送り、答え・速さ・トークン数を並べて比べるツール">
+<meta name="description" content="複数のAIに同じ質問を同時に送り、答え・速さ・トークン数を並べて比べるツール。スクショも貼れます">
 <title>まとめて同時チャット</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1.1.0">
 </head>
 <body>
 <header>
@@ -23,6 +23,7 @@
     </select></label>
   <button id="sysBtn">共通の前提（システムプロンプト）</button>
   <button id="resultBtn">結果の一覧</button>
+  <button id="layTurn">縦に並べる</button>
   <button id="reset">会話をリセット</button>
 </header>
 
@@ -31,15 +32,23 @@
 <footer>
   <textarea id="system" hidden aria-label="共通の前提" placeholder="全員に毎回渡す前提（例：日本語で簡潔に答えてください。）"></textarea>
   <div class="btns" id="tpl"><span class="hint">よく使う指示：</span></div>
-  <textarea id="input" aria-label="指示" placeholder="ここに指示を書く（Ctrl+Enter で送信）"></textarea>
-  <div class="btns">
-    <button class="main" id="send">まとめて送る</button>
-    <button id="cross" title="ほかのAIの最新の返事を見せて、意見を聞く">相手の答えを見せて意見を聞く</button>
-    <button id="stop" hidden>中止</button>
-    <label><input type="checkbox" id="cont" checked> 会話の続きとして送る（直近5往復）</label>
-    <span class="hint" id="hint" role="status"></span>
+  <div id="composer">
+    <div class="thumbs" id="thumbs"></div>
+    <textarea id="input" rows="2" aria-label="メッセージ" placeholder="メッセージを書く（Enterで送信・Shift+Enterで改行・Ctrl+Vで画像）"></textarea>
+    <div class="btns">
+      <button id="addImg" class="round" title="画像を付ける（貼り付けや、ドラッグでもOK）" aria-label="画像を付ける">＋</button>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <label title="直近5往復までを一緒に送ります"><input type="checkbox" id="cont" checked> 会話の続きとして送る</label>
+      <button id="cross" title="ほかのAIの最新の返事を見せて、意見を聞く">相手の答えを見せて意見を聞く</button>
+      <span class="gap"></span>
+      <span class="hint" id="hint" role="status"></span>
+      <button class="main round" id="send">↑</button>
+    </div>
   </div>
 </footer>
+
+<div id="drop" hidden></div>
+<dialog id="zoom"><img alt="拡大した画像"></dialog>
 
 <dialog id="keysDlg">
   <h2>APIキー</h2>
@@ -57,6 +66,6 @@
   <p class="hint">秒は、送ってから返事が全部届くまでの時間です。回線や混雑でも変わるので、数回試して比べてください。出力トークンの数え方は会社ごとに違い、「考える」ぶんを含みます。</p>
   <div class="btns"><button class="main" id="csv">CSVで保存</button><button id="resultClose">閉じる</button></div>
 </dialog>
-<script src="app.js"></script>
+<script src="app.js?v=1.1.0"></script>
 </body>
 </html>
